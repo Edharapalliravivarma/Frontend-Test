@@ -3,83 +3,78 @@
 
 <head>
 
-    <title>Advanced Todo App</title>
+    <title>Advanced Weather App</title>
 
     <style>
 
         body{
             font-family: Arial;
-            background: linear-gradient(to right, #e4a9a9, #f9c73e);
+            background: linear-gradient(to right, #5f5d5b, #8ef0b1);
             text-align: center;
             margin: 0;
             padding: 0;
         }
 
-        .box{
-            width: 420px;
-            background-color: rgb(238, 163, 163);
+        .container{
+            width: 380px;
             margin: auto;
-            margin-top: 50px;
+            margin-top: 80px;
+            background: rgb(76, 74, 74);
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0px 5px 15px rgb(36, 24, 24);
+            box-shadow: 0px 5px 15px rgb(235, 123, 123);
         }
 
-        h2{
-            color: darkblue;
+        h1{
+            color: rgb(247, 247, 249);
         }
 
-        input, select{
-            width: 90%;
+        input{
+            width: 85%;
             padding: 12px;
-            margin-top: 10px;
             border-radius: 5px;
-            border: 1px solid gray;
-            font-size: 15px;
+            border: 1px solid rgb(78, 61, 61);
+            font-size: 16px;
         }
 
         button{
             padding: 10px 18px;
+            background-color: rgb(131, 131, 185);
+            color: white;
             border: none;
             border-radius: 5px;
-            margin-top: 10px;
             cursor: pointer;
+            margin-top: 15px;
             font-size: 15px;
         }
 
-        .addbtn{
-            background-color: green;
-            color: white;
+        button:hover{
+            background-color: rgb(182, 182, 196);
         }
 
-        .deletebtn{
-            background-color: red;
-            color: white;
-            margin-top: 5px;
-        }
-
-        .task{
-            background-color: #f1f8ff;
-            margin-top: 15px;
+        #result{
+            margin-top: 20px;
             padding: 15px;
+            background-color: #f0f8ff;
             border-radius: 10px;
-            box-shadow: 0px 2px 5px lightgray;
+            font-size: 18px;
+            color: #856464;
         }
 
-        .task h3{
-            margin: 5px;
-            color: darkblue;
+        .history{
+            margin-top: 20px;
+            text-align: left;
         }
 
-        .task p{
-            margin: 5px;
-            color: #444;
+        .history h3{
+            color: rgb(69, 231, 69);
         }
 
-        .count{
-            margin-top: 15px;
-            font-weight: bold;
-            color: darkgreen;
+        .city-item{
+            background-color: rgb(240, 204, 204);
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5px;
         }
 
     </style>
@@ -88,169 +83,129 @@
 
 <body>
 
-    <div class="box">
+    <div class="container">
 
-        <h2>📝 Todo List App</h2>
+        <h1>🌦 Weather App</h1>
 
         <input type="text"
-               id="task"
-               placeholder="Enter Task">
+               id="city"
+               placeholder="Enter City Name">
 
         <br>
 
-        <select id="category">
-
-            <option value="Study">Study</option>
-            <option value="Work">Work</option>
-            <option value="Personal">Personal</option>
-
-        </select>
-
-        <br>
-
-        <button class="addbtn"
-                onclick="addTask()">
-
-            Add Task
-
+        <button onclick="getWeather()">
+            Get Weather
         </button>
 
-        <br><br>
-
-        <select onchange="filterTasks()"
-                id="filter">
-
-            <option value="All">Show All</option>
-            <option value="Study">Study</option>
-            <option value="Work">Work</option>
-            <option value="Personal">Personal</option>
-
-        </select>
-
-        <div class="count" id="count"></div>
-
         <div id="result"></div>
+
+        <div class="history">
+
+            <h3>Recent Searches</h3>
+
+            <div id="history"></div>
+
+        </div>
 
     </div>
 
     <script>
 
-        // Get data from Local Storage
-        let tasks =
-        JSON.parse(localStorage.getItem("tasks")) || [];
+        // Load search history from local storage
+        let history =
+        JSON.parse(localStorage.getItem("cities")) || [];
 
-        // Show tasks when page loads
-        showTasks(tasks);
+        showHistory();
 
-        // Add Task
-        function addTask(){
+        // Async API Integration
+        async function getWeather(){
 
-            let taskname =
-            document.getElementById("task").value;
+            let city =
+            document.getElementById("city").value;
 
-            let category =
-            document.getElementById("category").value;
+            if(city == ""){
 
-            if(taskname == ""){
+                alert("Please Enter City Name");
 
-                alert("Please Enter Task");
+                return;
 
             }
 
-            else{
+            let url =
+            `https://wttr.in/${city}?format=j1`;
 
-                let obj = {
+            try{
 
-                    task : taskname,
-                    type : category
+                let response =
+                await fetch(url);
 
-                };
+                let data =
+                await response.json();
 
-                tasks.push(obj);
+                let temp =
+                data.current_condition[0].temp_C;
 
-                // Store in local storage
+                let weather =
+                data.current_condition[0].weatherDesc[0].value;
+
+                let humidity =
+                data.current_condition[0].humidity;
+
+                // Display Weather Data
+                document.getElementById("result").innerHTML =
+
+                "<h2>" + city + "</h2>" +
+
+                "🌡 Temperature : "
+                + temp + " °C"
+                + "<br><br>" +
+
+                "☁ Weather : "
+                + weather
+                + "<br><br>" +
+
+                "💧 Humidity : "
+                + humidity + "%";
+
+                // Store city in local storage
+                history.push(city);
+
                 localStorage.setItem(
-                    "tasks",
-                    JSON.stringify(tasks)
+                    "cities",
+                    JSON.stringify(history)
                 );
 
-                showTasks(tasks);
+                showHistory();
 
-                // Clear input
-                document.getElementById("task").value = "";
+            }
+
+            catch(error){
+
+                document.getElementById("result").innerHTML =
+
+                "❌ Error Loading Weather Data";
 
             }
 
         }
 
-        // Show Tasks
-        function showTasks(data){
+        // Show Search History
+        function showHistory(){
 
             let output = "";
 
-            for(let i=0; i<data.length; i++){
+            for(let i=0; i<history.length; i++){
 
                 output = output +
 
-                "<div class='task'>" +
-
-                "<h3>" + data[i].task + "</h3>" +
-
-                "<p>Category : " + data[i].type + "</p>" +
-
-                "<button class='deletebtn' onclick='deleteTask(" + i + ")'>Delete</button>" +
-
+                "<div class='city-item'>"
+                + history[i] +
                 "</div>";
 
             }
 
-            document.getElementById("result").innerHTML = output;
-
-            // Task Count
-            document.getElementById("count").innerHTML =
-            "Total Tasks : " + data.length;
-
-        }
-
-        // Delete Task
-        function deleteTask(index){
-
-            tasks.splice(index,1);
-
-            // Update local storage
-            localStorage.setItem(
-                "tasks",
-                JSON.stringify(tasks)
-            );
-
-            showTasks(tasks);
-
-        }
-
-        // Filter Tasks
-        function filterTasks(){
-
-            let value =
-            document.getElementById("filter").value;
-
-            if(value == "All"){
-
-                showTasks(tasks);
-
-            }
-
-            else{
-
-                let filtered =
-                tasks.filter(function(item){
-
-                    return item.type == value;
-
-                });
-
-                showTasks(filtered);
-
-            }
+            document.getElementById("history").innerHTML =
+            output;
 
         }
 
