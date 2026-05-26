@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Advanced Todo App</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background: linear-gradient(to right, #e4a9a9, #f9c73e);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .box{
+            width: 420px;
+            background-color: rgb(238, 163, 163);
+            margin: auto;
+            margin-top: 50px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 5px 15px rgb(36, 24, 24);
+        }
+
+        h2{
+            color: darkblue;
+        }
+
+        input, select{
+            width: 90%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: 1px solid gray;
+            font-size: 15px;
+        }
+
+        button{
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .addbtn{
+            background-color: green;
+            color: white;
+        }
+
+        .deletebtn{
+            background-color: red;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .task{
+            background-color: #f1f8ff;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 2px 5px lightgray;
+        }
+
+        .task h3{
+            margin: 5px;
+            color: darkblue;
+        }
+
+        .task p{
+            margin: 5px;
+            color: #444;
+        }
+
+        .count{
+            margin-top: 15px;
+            font-weight: bold;
+            color: darkgreen;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="box">
+
+        <h2>📝 Todo List App</h2>
+
+        <input type="text"
+               id="task"
+               placeholder="Enter Task">
+
+        <br>
+
+        <select id="category">
+
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+
+        </select>
+
+        <br>
+
+        <button class="addbtn"
+                onclick="addTask()">
+
+            Add Task
+
+        </button>
+
+        <br><br>
+
+        <select onchange="filterTasks()"
+                id="filter">
+
+            <option value="All">Show All</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+
+        </select>
+
+        <div class="count" id="count"></div>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+
+        // Get data from Local Storage
+        let tasks =
+        JSON.parse(localStorage.getItem("tasks")) || [];
+
+        // Show tasks when page loads
+        showTasks(tasks);
+
+        // Add Task
+        function addTask(){
+
+            let taskname =
+            document.getElementById("task").value;
+
+            let category =
+            document.getElementById("category").value;
+
+            if(taskname == ""){
+
+                alert("Please Enter Task");
+
+            }
+
+            else{
+
+                let obj = {
+
+                    task : taskname,
+                    type : category
+
+                };
+
+                tasks.push(obj);
+
+                // Store in local storage
+                localStorage.setItem(
+                    "tasks",
+                    JSON.stringify(tasks)
+                );
+
+                showTasks(tasks);
+
+                // Clear input
+                document.getElementById("task").value = "";
+
+            }
+
+        }
+
+        // Show Tasks
+        function showTasks(data){
+
+            let output = "";
+
+            for(let i=0; i<data.length; i++){
+
+                output = output +
+
+                "<div class='task'>" +
+
+                "<h3>" + data[i].task + "</h3>" +
+
+                "<p>Category : " + data[i].type + "</p>" +
+
+                "<button class='deletebtn' onclick='deleteTask(" + i + ")'>Delete</button>" +
+
+                "</div>";
+
+            }
+
+            document.getElementById("result").innerHTML = output;
+
+            // Task Count
+            document.getElementById("count").innerHTML =
+            "Total Tasks : " + data.length;
+
+        }
+
+        // Delete Task
+        function deleteTask(index){
+
+            tasks.splice(index,1);
+
+            // Update local storage
+            localStorage.setItem(
+                "tasks",
+                JSON.stringify(tasks)
+            );
+
+            showTasks(tasks);
+
+        }
+
+        // Filter Tasks
+        function filterTasks(){
+
+            let value =
+            document.getElementById("filter").value;
+
+            if(value == "All"){
+
+                showTasks(tasks);
+
+            }
+
+            else{
+
+                let filtered =
+                tasks.filter(function(item){
+
+                    return item.type == value;
+
+                });
+
+                showTasks(filtered);
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
